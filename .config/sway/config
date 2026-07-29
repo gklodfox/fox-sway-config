@@ -1,0 +1,254 @@
+font pango:IosevkaFoxV2 Nerd Font 18
+
+# TODO(post-first-login): replace with the real connector name from
+# `swaymsg -t get_outputs` (e.g. DP-1, HDMI-A-1) — X11's HDMI-0 naming
+# does not carry over to Wayland/DRM.
+set $primary_monitor HDMI-0
+output $primary_monitor enable
+
+exec --no-startup-id dex --autostart --environment sway
+exec --no-startup-id dunst -config ~/.config/dunst/dunstrc
+exec --no-startup-id wl-paste --type text --watch cliphist store
+exec --no-startup-id wl-paste --type image --watch cliphist store
+exec --no-startup-id swaybg -i /usr/local/share/wallpaper.png -m fill
+
+input * {
+    xkb_layout pl
+}
+
+# picom (X11 compositor) has no Sway equivalent — Sway composites natively.
+# xset s off / -dpms had no screen blanking; swayidle is intentionally not
+# configured here for the same effect (add one later if you want a lock timer).
+
+# Use pactl to adjust volume in PulseAudio/PipeWire.
+set $refresh_i3status killall -SIGUSR1 i3status-rs
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+
+bindsym Mod4+Return exec kitty
+bindsym Mod4+Shift+q kill
+bindsym Mod4+d exec --no-startup-id fuzzel
+bindsym Mod4+m exec --no-startup-id passmenu-wayland
+bindsym Mod4+shift+d exec --no-startup-id swaymsg -t get_tree
+# change focus
+bindsym Mod4+h focus left
+bindsym Mod4+j focus down
+bindsym Mod4+k focus up
+bindsym Mod4+l focus right
+# move focused window
+bindsym Mod4+Shift+h move left
+bindsym Mod4+Shift+j move down
+bindsym Mod4+Shift+k move up
+bindsym Mod4+Shift+l move right
+# layout
+bindsym Mod4+f fullscreen toggle
+bindsym Mod4+s layout stacking
+bindsym Mod4+w layout tabbed
+bindsym Mod4+e layout toggle split
+bindsym Mod4+Shift+space floating toggle
+# change focus between tiling / floating windows
+bindsym Mod4+space focus mode_toggle
+bindsym Mod4+a focus parent
+bindsym Print exec --no-startup-id grim -g "$(slurp)" - | wl-copy
+bindsym Mod4+Shift+c reload
+bindsym Mod4+Shift+r restart
+bindsym Mod4+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -b 'Yes, exit sway' 'swaymsg exit'
+# resize
+mode "resize" {
+        # These bindings trigger as soon as you enter the resize mode
+        bindsym h resize shrink width 10 px or 10 ppt
+        bindsym j resize grow height 10 px or 10 ppt
+        bindsym k resize shrink height 10 px or 10 ppt
+        bindsym l resize grow width 10 px or 10 ppt
+        # back to normal: Enter or Escape or Mod4+r
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym Mod4+r mode "default"
+}
+bindsym Mod4+r mode "resize"
+# Keybinds
+set $bgcolor #00aaff
+set $in-bgcolor #ff007b
+set $text #ff007b
+set $u-bgcolor #ff007b
+set $indicator #ff007b
+set $in-text #000000
+set $focused-ws #ff007b
+set $bar-color  #ff007b
+#                       border          background      text            indicator
+client.focused          $bgcolor        $bgcolor        $in-text           $bgcolor
+client.unfocused        $in-bgcolor     $in-bgcolor	$in-text        $in-bgcolor
+client.focused_inactive $in-bgcolor     $bgcolor     $in-text           $in-bgcolor
+client.urgent           $u-bgcolor      $u-bgcolor      $in-text           $u-bgcolor
+
+floating_modifier Mod4
+tiling_drag modifier titlebar
+# Define names for default workspaces for which we configure key bindings later on.
+# We use variables to avoid repeating the names in multiple places.
+set $ws1 "1:  "
+set $ws2 "2:  "
+set $ws3 "3:  "
+set $ws4 "4:  "
+set $ws5 "5:  "
+set $ws6 "6:  "
+set $ws7 "7:  "
+set $ws8 "8:  "
+set $ws9 "9:  "
+set $ws0 "0: 󰎇 "
+
+workspace $ws1 output $primary_monitor
+workspace $ws2 output $primary_monitor
+workspace $ws3 output $primary_monitor
+workspace $ws4 output $primary_monitor
+workspace $ws5 output $primary_monitor
+workspace $ws6 output $primary_monitor
+workspace $ws7 output $primary_monitor
+workspace $ws8 output $primary_monitor
+workspace $ws9 output $primary_monitor
+workspace $ws0 output $primary_monitor
+
+bindsym Mod4+1 workspace number $ws1
+bindsym Mod4+2 workspace number $ws2
+bindsym Mod4+3 workspace number $ws3
+bindsym Mod4+4 workspace number $ws4
+bindsym Mod4+5 workspace number $ws5
+bindsym Mod4+6 workspace number $ws6
+bindsym Mod4+7 workspace number $ws7
+bindsym Mod4+8 workspace number $ws8
+bindsym Mod4+9 workspace number $ws9
+bindsym Mod4+0 workspace number $ws0
+
+# move focused container to workspace
+bindsym Mod4+Shift+1 move container to workspace number $ws1
+bindsym Mod4+Shift+2 move container to workspace number $ws2
+bindsym Mod4+Shift+3 move container to workspace number $ws3
+bindsym Mod4+Shift+4 move container to workspace number $ws4
+bindsym Mod4+Shift+5 move container to workspace number $ws5
+bindsym Mod4+Shift+6 move container to workspace number $ws6
+bindsym Mod4+Shift+7 move container to workspace number $ws7
+bindsym Mod4+Shift+8 move container to workspace number $ws8
+bindsym Mod4+Shift+9 move container to workspace number $ws9
+bindsym Mod4+Shift+0 move container to workspace number $ws0
+# BARS
+
+# Top bar (reuses the existing fox-i3status-config, same i3bar protocol)
+bar {
+  font pango:IosevkaFoxv2 Nerd Font Extended 18
+  strip_workspace_numbers yes
+  position top
+  tray_output none
+  status_command i3status-rs ${XDG_CONFIG_HOME}/i3status-rust/config_top.toml
+  padding -8px 0px 0px 0px
+  colors {
+    background #011017
+    statusline #ff007b
+    separator #ff007b
+
+    focused_workspace  #000000 #ff007b60 #ff007b
+    active_workspace   #000000 #ff007b30 #a20757
+    inactive_workspace #000000 #011017 #a20757
+    urgent_workspace   #000000 #011017 #ff0000
+    binding_mode    #ff0000 #011017 #ff007b
+  }
+}
+
+# Bottom bar
+bar {
+  font pango:IosevkaFoxV2 Nerd Font 14
+  tray_output $primary_monitor
+  workspace_buttons no
+  position bottom
+  # note/chord blocks' watch_files targets must exist before i3status-rs
+  # starts, or inotify fails to watch them ("Failed to add file watch") and
+  # the block gets stuck showing that error for the rest of the session.
+  status_command sh -c 'touch /run/user/1000/i3status-note-state /run/user/1000/i3status-chord-state; exec i3status-rs ${XDG_CONFIG_HOME}/i3status-rust/config_bottom.toml'
+  padding 0px 0px 0px 0px
+  colors {
+    background #011017
+    statusline #ff007b
+    separator #ff007b
+
+    focused_workspace  #000000 #ff007b60 #ff007b
+    active_workspace   #000000 #ff007b30 #a20757
+    inactive_workspace #000000 #00000000 #a20757
+    urgent_workspace   #000000 #00000000 #ff0000
+    binding_mode    #ff0000 #00000000 #ff007b
+  }
+}
+
+# USER RULES
+
+gaps inner 5
+gaps outer 2
+workspace_auto_back_and_forth no
+default_border pixel 5
+default_floating_border none
+
+# window_role is an X11 property: these only match XWayland clients (mostly
+# harmless no-ops for native Wayland apps, kept for parity with i3 config).
+for_window [window_role="About"] floating enable
+for_window [window_role="Organizer"] floating enable
+for_window [window_role="Preferences"] floating enable
+for_window [window_role="bubble"] floating enable
+for_window [window_role="page-info"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="task_dialog"] floating enable
+for_window [window_role="toolbox"] floating enable
+for_window [window_role="webconsole"] floating enable
+for_window [window_type="dialog"] floating enable
+for_window [window_type="menu"] floating enable
+
+# XWayland-only apps: `class` still applies.
+for_window [class="steam"] floating enable
+for_window [class="scrcpy"] floating enable
+for_window [class="Transformice"] floating enable
+for_window [class=".*\.exe$"] floating enable
+
+# TODO(post-first-login): these apps run as native Wayland clients under
+# Sway, where `class` does NOT match — only `app_id` does. Verify the real
+# app_id values with `swaymsg -t get_tree` after first login and delete
+# whichever of the app_id/class pair below doesn't match.
+for_window [app_id="pwvucontrol"] layout tabbed
+for_window [class="pwvucontrol"] layout tabbed
+for_window [app_id="discord"] layout tabbed
+for_window [class="discord"] layout tabbed
+for_window [app_id="TelegramDesktop"] layout tabbed
+for_window [class="TelegramDesktop"] layout tabbed
+for_window [app_id="org.mozilla.Thunderbird"] layout tabbed
+for_window [class="org.mozilla.Thunderbird"] layout tabbed
+
+assign [class=".*\.exe$"] $ws5
+assign [class="Transformice"] $ws5
+assign [app_id="TelegramDesktop"] $ws1
+assign [class="TelegramDesktop"] $ws1
+assign [app_id="discord"] $ws1
+assign [class="discord"] $ws1
+assign [class="steam"] $ws5
+assign [app_id="kitty"] $ws2
+assign [class="kitty"] $ws2
+assign [app_id="pwvucontrol"] $ws0
+assign [class="pwvucontrol"] $ws0
+assign [app_id="qutebrowser"] $ws3
+assign [class="qutebrowser"] $ws3
+assign [app_id="org.mozilla.Thunderbird"] $ws1
+assign [class="org.mozilla.Thunderbird"] $ws1
+
+# STARTUP APPS
+
+# TERMINAL
+exec --no-startup-id swaymsg "workspace $ws2; exec kitty"
+
+# DAEMONS
+exec --no-startup-id swaymsg "workspace $ws0; exec pwvucontrol"
+
+# IMs
+exec --no-startup-id swaymsg "\
+workspace $ws1; \
+exec discord; \
+exec thunderbird; \
+exec Telegram"
+
+# BROWSER
+exec --no-startup-id swaymsg "workspace $ws3; exec qutebrowser"

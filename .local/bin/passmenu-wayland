@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Wayland replacement for the X11 `passmenu` script (pass + dmenu).
+# Lists pass(1) entries in fuzzel, types the chosen entry's password via
+# wtype (falls back to copying it with wl-copy if wtype is unavailable).
+set -euo pipefail
+
+shopt -s nullglob globstar
+store="${PASSWORD_STORE_DIR:-$HOME/.password-store}"
+prefix="${store%/}/"
+entries=("$store"/**/*.gpg)
+entries=("${entries[@]#"$prefix"}")
+entries=("${entries[@]%.gpg}")
+
+choice=$(printf '%s\n' "${entries[@]}" | fuzzel --dmenu --prompt "pass> ") || exit 1
+[ -n "$choice" ] || exit 1
+
+password=$(pass show "$choice" | head -n1)
+
+if command -v wtype >/dev/null 2>&1; then
+    wtype -- "$password"
+else
+    printf '%s' "$password" | wl-copy
+    notify-send "pass" "Password for '$choice' copied to clipboard (wtype not installed)"
+fi
