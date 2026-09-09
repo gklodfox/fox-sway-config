@@ -4,11 +4,11 @@ font pango:IosevkaFoxV2 Nerd Font 18
 set $primary_monitor HDMI-A-1
 output $primary_monitor enable
 
-exec --no-startup-id dex --autostart --environment sway
+exec --no-startup-id dex --autostart --environment sway --unsupported-gpu
 exec --no-startup-id dunst -config ~/.config/dunst/dunstrc
 exec --no-startup-id wl-paste --type text --watch cliphist store
 exec --no-startup-id wl-paste --type image --watch cliphist store
-exec --no-startup-id swaybg -i /usr/local/share/wallpaper.png -m fill
+exec --no-startup-id swaybg -i ~/.config/i3/static/wallpaper.png -m fill
 
 input * {
     xkb_layout pl
@@ -88,15 +88,15 @@ floating_modifier Mod4
 tiling_drag enable
 # Define names for default workspaces for which we configure key bindings later on.
 # We use variables to avoid repeating the names in multiple places.
-set $ws1 "1:  "
-set $ws2 "2:  "
-set $ws3 "3:  "
-set $ws4 "4:  "
-set $ws5 "5:  "
-set $ws6 "6:  "
-set $ws7 "7:  "
-set $ws8 "8:  "
-set $ws9 "9:  "
+set $ws1 "1:  "
+set $ws2 "2:  "
+set $ws3 "3:  "
+set $ws4 "4:  "
+set $ws5 "5:  "
+set $ws6 "6:  "
+set $ws7 "7:  "
+set $ws8 "8:  "
+set $ws9 "9:  "
 set $ws0 "0: 󰎇 "
 
 workspace $ws1 output $primary_monitor
@@ -136,11 +136,11 @@ bindsym Mod4+Shift+0 move container to workspace number $ws0
 
 # Top bar (reuses the existing fox-i3status-config, same i3bar protocol)
 bar {
-  font pango:IosevkaFoxv2 Nerd Font Extended 18
+  font pango:IosevkaFoxV2 Nerd Font Extended 18
   strip_workspace_numbers yes
   position top
   tray_output none
-  status_command i3status-rs ${XDG_CONFIG_HOME}/i3status-rust/config_top.toml
+  status_command i3status-rs ${HOME}/.config/i3status-rust/config_top.toml
   # Sway 1.12 has no `padding` command for bar {} (i3-only feature) — dropped.
   colors {
     background #011017
@@ -157,14 +157,14 @@ bar {
 
 # Bottom bar
 bar {
-  font pango:IosevkaFoxV2 Nerd Font 14
+  font pango:IosevkaFoxV2 Nerd Font 12
   tray_output $primary_monitor
   workspace_buttons no
   position bottom
   # note/chord blocks' watch_files targets must exist before i3status-rs
   # starts, or inotify fails to watch them ("Failed to add file watch") and
   # the block gets stuck showing that error for the rest of the session.
-  status_command sh -c 'touch /run/user/1000/i3status-note-state /run/user/1000/i3status-chord-state; exec i3status-rs ${XDG_CONFIG_HOME}/i3status-rust/config_bottom.toml'
+  status_command sh -c 'touch /run/user/1000/i3status-note-state /run/user/1000/i3status-chord-state; exec i3status-rs ${HOME}/.config/i3status-rust/config_bottom.toml'
   colors {
     background #011017
     statusline #ff007b
