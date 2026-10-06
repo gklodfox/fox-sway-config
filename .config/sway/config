@@ -1,14 +1,15 @@
-font pango:IosevkaFoxV2 Nerd Font 18
-
+# font pango:IosevkaFoxV2 Nerd Font 11
+font pango:Iosevka Fox Regular 11
+#
 # Real connector name from `swaymsg -t get_outputs` (HP 24f monitor).
-set $primary_monitor HDMI-A-1
+set $primary_monitor eDP-1
 output $primary_monitor enable
 
-exec --no-startup-id dex --autostart --environment sway --unsupported-gpu
-exec --no-startup-id dunst -config ~/.config/dunst/dunstrc
-exec --no-startup-id wl-paste --type text --watch cliphist store
-exec --no-startup-id wl-paste --type image --watch cliphist store
-exec --no-startup-id swaybg -i ~/.config/i3/static/wallpaper.png -m fill
+# exec --no-startup-id dex --autostart --environment sway
+# exec --no-startup-id dunst -config ~/.config/dunst/dunstrc
+# exec --no-startup-id wl-paste --type text --watch cliphist store
+# exec --no-startup-id wl-paste --type image --watch cliphist store
+exec --no-startup-id swaybg -i ~/.config/wallpaper.png -m fill
 
 input * {
     xkb_layout pl
@@ -19,16 +20,16 @@ input * {
 # configured here for the same effect (add one later if you want a lock timer).
 
 # Use pactl to adjust volume in PulseAudio/PipeWire.
-set $refresh_i3status killall -SIGUSR1 i3status-rs
+set $refresh_i3status killall -SIGUSR1 waybar
 bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
 bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
 bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
 bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
 
-bindsym Mod4+Return exec kitty
+bindsym Mod4+Return exec alacritty
 bindsym Mod4+Shift+q kill
 bindsym Mod4+d exec --no-startup-id fuzzel
-bindsym Mod4+m exec --no-startup-id passmenu-wayland
+bindsym Mod4+m exec --no-startup-id passmenu
 bindsym Mod4+shift+d exec --no-startup-id swaymsg -t get_tree
 # change focus
 bindsym Mod4+h focus left
@@ -88,16 +89,17 @@ floating_modifier Mod4
 tiling_drag enable
 # Define names for default workspaces for which we configure key bindings later on.
 # We use variables to avoid repeating the names in multiple places.
-set $ws1 "1:  "
-set $ws2 "2:  "
-set $ws3 "3:  "
-set $ws4 "4:  "
-set $ws5 "5:  "
-set $ws6 "6:  "
-set $ws7 "7:  "
-set $ws8 "8:  "
-set $ws9 "9:  "
-set $ws0 "0: 󰎇 "
+
+set $ws1 "1" 
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws0 "0"
 
 workspace $ws1 output $primary_monitor
 workspace $ws2 output $primary_monitor
@@ -133,50 +135,67 @@ bindsym Mod4+Shift+8 move container to workspace number $ws8
 bindsym Mod4+Shift+9 move container to workspace number $ws9
 bindsym Mod4+Shift+0 move container to workspace number $ws0
 # BARS
+bar {
+    font pango:Iosevka Fox 12
+    strip_workspace_numbers yes
+    tray_output $primary_monitor
+
+    colors {
+	background #011017
+	statusline #ff007b
+	separator #ff007b
+	focused_workspace  #000000 #ff007b60 #ff007b
+	active_workspace   #000000 #ff007b30 #a20757
+	inactive_workspace #000000 #011017 #a20757
+	urgent_workspace   #000000 #011017 #ff0000
+	binding_mode    #ff0000 #011017 #ff007b
+    }
+    swaybar_command waybar
+}
 
 # Top bar (reuses the existing fox-i3status-config, same i3bar protocol)
-bar {
-  font pango:IosevkaFoxV2 Nerd Font Extended 18
-  strip_workspace_numbers yes
-  position top
-  tray_output none
-  status_command i3status-rs ${HOME}/.config/i3status-rust/config_top.toml
-  # Sway 1.12 has no `padding` command for bar {} (i3-only feature) — dropped.
-  colors {
-    background #011017
-    statusline #ff007b
-    separator #ff007b
-
-    focused_workspace  #000000 #ff007b60 #ff007b
-    active_workspace   #000000 #ff007b30 #a20757
-    inactive_workspace #000000 #011017 #a20757
-    urgent_workspace   #000000 #011017 #ff0000
-    binding_mode    #ff0000 #011017 #ff007b
-  }
-}
-
+# bar {
+#   font pango:JetBrainsMono Nerd Font 12
+#   strip_workspace_numbers yes
+#   position top
+#   tray_output none
+#   status_command waybar # -c ${HOME}/.config/waybar/config-top.jsonc
+#   # Sway 1.12 has no `padding` command for bar {} (i3-only feature) — dropped.
+#   colors {
+#     background #011017
+#     statusline #ff007b
+#     separator #ff007b
+#
+#     focused_workspace  #000000 #ff007b60 #ff007b
+#     active_workspace   #000000 #ff007b30 #a20757
+#     inactive_workspace #000000 #011017 #a20757
+#     urgent_workspace   #000000 #011017 #ff0000
+#     binding_mode    #ff0000 #011017 #ff007b
+#   }
+# }
+#
 # Bottom bar
-bar {
-  font pango:IosevkaFoxV2 Nerd Font 12
-  tray_output $primary_monitor
-  workspace_buttons no
-  position bottom
-  # note/chord blocks' watch_files targets must exist before i3status-rs
-  # starts, or inotify fails to watch them ("Failed to add file watch") and
-  # the block gets stuck showing that error for the rest of the session.
-  status_command sh -c 'touch /run/user/1000/i3status-note-state /run/user/1000/i3status-chord-state; exec i3status-rs ${HOME}/.config/i3status-rust/config_bottom.toml'
-  colors {
-    background #011017
-    statusline #ff007b
-    separator #ff007b
-
-    focused_workspace  #000000 #ff007b60 #ff007b
-    active_workspace   #000000 #ff007b30 #a20757
-    inactive_workspace #000000 #00000000 #a20757
-    urgent_workspace   #000000 #00000000 #ff0000
-    binding_mode    #ff0000 #00000000 #ff007b
-  }
-}
+# bar {
+#   font pango:JetBrainsMono Nerd Font 10
+#   tray_output $primary_monitor
+#   workspace_buttons no
+#   position bottom
+#   # note/chord blocks' watch_files targets must exist before i3status-rs
+#   # starts, or inotify fails to watch them ("Failed to add file watch") and
+#   # the block gets stuck showing that error for the rest of the session.
+#   status_command waybar -c ${HOME}/.config/waybar/config-bottom.jsonc
+#   colors {
+#     background #011017
+#     statusline #ff007b
+#     separator #ff007b
+#
+#     focused_workspace  #000000 #ff007b60 #ff007b
+#     active_workspace   #000000 #ff007b30 #a20757
+#     inactive_workspace #000000 #00000000 #a20757
+#     urgent_workspace   #000000 #00000000 #ff0000
+#     binding_mode    #ff0000 #00000000 #ff007b
+#   }
+# }
 
 # USER RULES
 
@@ -219,25 +238,27 @@ assign [class="Transformice"] $ws5
 assign [app_id="org.telegram.desktop"] $ws1
 assign [app_id="discord"] $ws1
 assign [class="steam"] $ws5
-assign [class="kitty"] $ws2
+assign [class="alacritty"] $ws2
 assign [app_id="com.saivert.pwvucontrol"] $ws0
 assign [app_id="org.qutebrowser.qutebrowser"] $ws3
 assign [app_id="org.mozilla.Thunderbird"] $ws1
 
 # STARTUP APPS
 
+# exec --no-startup-id waybar -c ${HOME}/.config/waybar/config-top.jsonc
+# exec --no-startup-id waybar -c ${HOME}/.config/waybar/config-bottom.jsonc
 # TERMINAL
-exec --no-startup-id swaymsg "workspace $ws2; exec kitty"
+exec --no-startup-id swaymsg "workspace $ws2; exec alacritty"
 
 # DAEMONS
-exec --no-startup-id swaymsg "workspace $ws0; exec pwvucontrol"
+exec --no-startup-id swaymsg "workspace $ws0; exec pamixer"
 
 # IMs
 exec --no-startup-id swaymsg "\
 workspace $ws1; \
 exec discord; \
-exec thunderbird; \
-exec Telegram"
+exec thunderbird
+# exec Telegram"
 
 # BROWSER
 exec --no-startup-id swaymsg "workspace $ws3; exec qutebrowser"
