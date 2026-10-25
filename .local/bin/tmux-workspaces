@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# tmux-workspaces: create a fixed set of tmux sessions (main, config, netsec, code).
+#
+# Idempotent: a session that already exists is left untouched, so this is safe
+# to run at every login. Pass -a to attach to "main" afterwards.
+#
+# Install:  install -Dm755 tmux-workspaces ~/.local/bin/tmux-workspaces
+
+set -euo pipefail
+
+# --- paths (override from the environment) ----------------------------------
+CODE_DIR="${CODE_DIR:-$HOME/Code}"
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+NOTES_DIR="${NOTES_DIR:-$HOME/notes}"
+CAPTURE_DIR="${CAPTURE_DIR:-$HOME/Media/captures}"
+LAN_CIDR="${LAN_CIDR:-192.168.100.1/24}"
+EDITOR_CMD="${EDITOR:-nvim}"
+
+# --- helpers ----------------------------------------------------------------
+have()   { command -v "$1" >/dev/null 2>&1; }
+exists() { tmux has-session -t "=$1" 2>/dev/null; }
+# Fall back to $HOME when a directory is missing, so tmux never errors on -c.
+dir()    { if [ -d "$1" ]; then printf '%s' "$1"; else printf '%s' "$HOME"; fi; }
+
+# session NAME FIRST_WINDOW DIR : create a detached session
+session() { tmux new-session -d -s "$1" -n "$2" -c "$(dir "$3")"; }
+# win SESSION NAME DIR          : append a window (works with any base-index)
+win()     { tmux new-window -d -t "$1:" -n "$2" -c "$(dir "$3")"; }
+# split TARGET DIR [tmux args]  : split a pane, e.g. split code:build "$d" -h
+split()   { local t=$1 d=$2; shift 2; tmux split-window -d -t "$t" -c "$(dir "$d")" "$@"; }
+# run TARGET "CMD"              : type CMD + Enter, but only if the binary exists
+run()     { if have "${2%% *}"; then tmux send-keys -t "$1" "$2" C-m; fi; }
+# stage TARGET "CMD"            : type CMD without Enter (sudo / noisy commands)
+stage()   { tmux send-keys -t "$1" "$2"; }
+
+# --- main: general-purpose shell, monitoring, notes --------------------------
+if ! exists main; then
+    session main shell "$HOME"
+
+    win main monitor "$HOME"
+    if have btop; then run main:monitor "btop"; else run main:monitor "htop"; fi
+
+    win main notes "$NOTES_DIR"
+fi
+
+# --- config: one window per dotfiles directory that actually exists ----------
+if ! exists config; then
+    session config dotfiles "$CONF_DIR"
+
+    for name in nvim hypr sway fish tmux kitty; do
+        [ -d "$CONF_DIR/$name" ] || continue
+        win config "$name" "$CONF_DIR/$name"
+        run "config:$name" "$EDITOR_CMD ."
+    done
+fi
+
+# --- netsec: network analysis / security ------------------------------------
+if ! exists netsec; then
+    # Left: interfaces and routes. Right: live view of listening sockets.
+    session netsec ifaces "$CAPTURE_DIR"
+    run netsec:ifaces "ip -br -c addr; ip -c route"
+    split netsec:ifaces "$CAPTURE_DIR" -h
+    run netsec:ifaces.{right} "watch -n 2 ss -tulpn"
+
+    # Commands needing root or touching the network are typed but NOT executed.
+    win netsec capture "$CAPTURE_DIR"
+    stage netsec:capture "sudo tcpdump -ni any -w capture.pcap not port 22"
+
+    win netsec scan "$CAPTURE_DIR"
+    stage netsec:scan "nmap -sn $LAN_CIDR"
+
+    win netsec logs "$HOME"
+    run netsec:logs "journalctl -f -p warning"
+fi
+
+# --- code: editor, build/test split, git -------------------------------------
+if ! exists code; then
+    session code edit "$CODE_DIR"
+    run code:edit "$EDITOR_CMD ."
+
+    # Top pane for building, bottom pane (30%) for tests or a REPL.
+    win code build "$CODE_DIR"
+    split code:build "$CODE_DIR" -v -l 30%
+
+    win code git "$CODE_DIR"
+    run code:git "lazygit"
+fi
+
+# --- optional attach ---------------------------------------------------------
+if [ "${1:-}" = "-a" ] && [ -z "${TMUX:-}" ]; then
+    exec tmux attach-session -t "=main"
+fi
