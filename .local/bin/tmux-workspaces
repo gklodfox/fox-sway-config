@@ -13,7 +13,7 @@ CODE_DIR="${CODE_DIR:-$HOME/Code}"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 NOTES_DIR="${NOTES_DIR:-$HOME/notes}"
 CAPTURE_DIR="${CAPTURE_DIR:-$HOME/Media/captures}"
-LAN_CIDR="${LAN_CIDR:-192.168.100.1/24}"
+LAN_CIDR="${LAN_CIDR:-10.0.0.1/25}"
 EDITOR_CMD="${EDITOR:-nvim}"
 
 # --- helpers ----------------------------------------------------------------
@@ -46,12 +46,7 @@ fi
 # --- config: one window per dotfiles directory that actually exists ----------
 if ! exists config; then
     session config dotfiles "$CONF_DIR"
-
-    for name in nvim hypr sway fish tmux kitty; do
-        [ -d "$CONF_DIR/$name" ] || continue
-        win config "$name" "$CONF_DIR/$name"
-        run "config:$name" "$EDITOR_CMD ."
-    done
+    win config kotfiles "$HOME/.kotfiles"
 fi
 
 # --- netsec: network analysis / security ------------------------------------
@@ -72,19 +67,19 @@ if ! exists netsec; then
     win netsec logs "$HOME"
     run netsec:logs "journalctl -f -p warning"
 fi
-
-# --- code: editor, build/test split, git -------------------------------------
-if ! exists code; then
-    session code edit "$CODE_DIR"
-    run code:edit "$EDITOR_CMD ."
-
-    # Top pane for building, bottom pane (30%) for tests or a REPL.
-    win code build "$CODE_DIR"
-    split code:build "$CODE_DIR" -v -l 30%
-
-    win code git "$CODE_DIR"
-    run code:git "lazygit"
-fi
+#
+# # --- code: editor, build/test split, git -------------------------------------
+# if ! exists code; then
+#     session code edit "$CODE_DIR"
+#     run code:edit "$EDITOR_CMD ."
+#
+#     # Top pane for building, bottom pane (30%) for tests or a REPL.
+#     win code build "$CODE_DIR"
+#     split code:build "$CODE_DIR" -v -l 30%
+#
+#     win code git "$CODE_DIR"
+#     run code:git "lazygit"
+# fi
 
 # --- optional attach ---------------------------------------------------------
 if [ "${1:-}" = "-a" ] && [ -z "${TMUX:-}" ]; then

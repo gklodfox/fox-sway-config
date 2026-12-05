@@ -1,7 +1,24 @@
-font pango:Iosevka Fox 18
+include /etc/sway/config.d/*
 
-# Real connector name from `swaymsg -t get_outputs` (HP 24f monitor).
+font pango:Iosevka Fox 18
+seat seat0 xcursor_theme Sweet-cursors 24
+
+exec systemctl --user set-environment XDG_CURRENT_DESKTOP=sway
+exec systemctl --user import-environment DISPLAY \
+                                         SWAYSOCK \
+                                         WAYLAND_DISPLAY \
+                                         XDG_CURRENT_DESKTOP
+
+exec hash dbus-update-activation-environment 2>/dev/null && \
+     dbus-update-activation-environment --systemd DISPLAY \
+                                                  SWAYSOCK \
+                                                  XDG_CURRENT_DESKTOP=sway \
+                                                  WAYLAND_DISPLAY
+
 set $primary_monitor HDMI-A-1
+
+output * bg /usr/share/backgrounds/sway/wallpaper.png fill
+output $primary_monitor resolution 1920x1080 position 1920,0
 
 input * {
     xkb_layout pl
@@ -9,15 +26,11 @@ input * {
     repeat_rate 35
 }
 
-output $primary_monitor {
-    mode 1920x1080@60.000Hz
-}
-
 exec_always waybar
 exec_always psensor
 exec nm-applet --indicator
 exec_always dunst
-exec_always swaybg -i ~/.config/wallpaper.png -m fill
+# exec_always swaybg -i ~/.config/wallpaper.png -m fill
 exec ~/.local/bin/tmux-workspaces
 
 
@@ -36,7 +49,7 @@ bindsym Mod4+Return exec alacritty
 bindsym Mod4+Shift+q kill
 bindsym Mod4+d exec --no-startup-id rofi -show drun
 bindsym Mod4+m exec --no-startup-id passmenu-wayland
-bindsym Mod4+shift+d exec --no-startup-id swaymsg -t get_tree
+# bindsym Mod4+shift+d exec --no-startup-id swaymsg -t get_tree
 # change focus
 bindsym Mod4+h focus left
 bindsym Mod4+j focus down
@@ -171,7 +184,6 @@ for_window [class="scrcpy"] floating enable
 # Real app_id/class values from `swaymsg -t get_tree` on first login.
 # kitty runs under XWayland here (class, not app_id) — everything else
 # below is a native Wayland client, matched by app_id.
-for_window [app_id="com.saivert.pwvucontrol"] layout tabbed
 for_window [app_id="com.saivert.pavucontrol"] layout tabbed
 for_window [app_id="discord"] layout tabbed
 for_window [app_id="org.telegram.desktop"] layout tabbed
